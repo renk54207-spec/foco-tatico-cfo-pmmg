@@ -1,0 +1,54 @@
+
+name: Gerar APK Android - Foco Tático
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extrair projeto
+        run: unzip -o FOCO_TATICO_Projeto_Com_Geracao_APK_Nuvem.zip -d .
+
+      - name: Instalar dependências
+        working-directory: foco-tatico-app
+        run: npm install
+
+      - name: Criar projeto Android
+        working-directory: foco-tatico-app
+        run: npx cap add android
+
+      - name: Sincronizar aplicativo
+        working-directory: foco-tatico-app
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: foco-tatico-app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: foco-tatico-apk
+          path: foco-tatico-app/android/app/build/outputs/apk/debug/app-debug.apk
