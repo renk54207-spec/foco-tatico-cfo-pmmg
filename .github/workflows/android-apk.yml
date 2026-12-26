@@ -48,9 +48,16 @@ jobs:
         working-directory: foco-tatico-app
         run: npx cap sync android
 
-      - name: Compilar APK
+      - name: Compilar APK (Java 17)
         working-directory: foco-tatico-app/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          echo "org.gradle.java.home=$JAVA_HOME" >> gradle.properties
+          echo "sourceCompatibility=17" >> gradle.properties
+          echo "targetCompatibility=17" >> gradle.properties
+          echo "android.compileOptions.sourceCompatibility=17" >> gradle.properties
+          echo "android.compileOptions.targetCompatibility=17" >> gradle.properties
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
