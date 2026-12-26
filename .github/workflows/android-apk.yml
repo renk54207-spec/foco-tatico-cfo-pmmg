@@ -26,7 +26,7 @@ jobs:
           node-version: '20'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Extrair projeto
         run: unzip -o FOCO_TATICO_Projeto_Com_Geracao_APK_Nuvem.zip -d .
