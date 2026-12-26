@@ -10,9 +10,13 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Baixar o projeto
+      - name: Baixar o repositório
         uses: actions/checkout@v4
+
+      - name: Extrair pacote atualizado
+        run: unzip -o FOCO_TATICO_Notificacao_Persistente_Bussola_CFO_PMMG.zip -d .
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -28,9 +32,6 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Extrair projeto
-        run: unzip -o FOCO_TATICO_Projeto_Com_Geracao_APK_Nuvem.zip -d .
-
       - name: Instalar dependências
         working-directory: foco-tatico-app
         run: npm install
@@ -38,6 +39,10 @@ jobs:
       - name: Criar projeto Android
         working-directory: foco-tatico-app
         run: npx cap add android
+
+      - name: Integrar notificação persistente
+        working-directory: foco-tatico-app
+        run: bash scripts/install-android-native.sh
 
       - name: Sincronizar aplicativo
         working-directory: foco-tatico-app
@@ -52,3 +57,4 @@ jobs:
         with:
           name: foco-tatico-apk
           path: foco-tatico-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
